@@ -1,5 +1,11 @@
 export const themeColors: {
   primary: { light: string; dark: string };
+  primarySoft: { light: string; dark: string };
+  onPrimary: { light: string; dark: string };
+  ink: { light: string; dark: string };
+  inkMuted: { light: string; dark: string };
+  inkText: { light: string; dark: string };
+  overlay: { light: string; dark: string };
   background: { light: string; dark: string };
   surface: { light: string; dark: string };
   foreground: { light: string; dark: string };
