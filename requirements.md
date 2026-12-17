@@ -11,12 +11,11 @@ TentiWriter, Android'de çevrimdışı çalışan, çoklu hikâye ve bölüm bö
 - Seçili bölüm ve hikâye toplamı için anlık kelime sayısı.
 - Çevrimdışı kalıcı saklama; ağ çağrısı olmadan temel yazma akışı.
 
-## Sonraki teslim sırası
-1. Günlük kelime hedefi, net günlük kelime ve streak göstergesi.
-2. Android izinleriyle yerel hatırlatmalar.
-3. Temiz `.txt`, `.docx` ve `.txt` / `.docx` içeren toplu `.zip` dışa aktarım.
-4. Kapatılabilir, kural ve şablon tabanlı Hafif Yerel Yardımcı.
-5. GitHub Actions ile APK derleme hattının secrets olmadan doğrulanabilir, secrets ile yayınlanabilir hale getirilmesi.
+## Tamamlanan ikinci katman
+Günlük kelime hedefi, net günlük kelime, streak göstergesi, Android/iOS yerel hatırlatması, temiz `.txt`, `.docx` ve `.txt` / `.docx` içeren toplu `.zip` dışa aktarımı ve kapatılabilir kural/şablon tabanlı Hafif Yerel Yardımcı uygulamada yer alır.
+
+## Teslim hattı
+GitHub Actions, secrets olmadan `pnpm check` doğrulamasını; `EAS_BUILD_ENABLED=true` ve `EXPO_TOKEN` ile `eas.json` preview profilinden APK üretimini destekler.
 
 ## Sabit kurallar
 - JSON dışa aktarım veya yedek formatı olarak sunulmayacak.

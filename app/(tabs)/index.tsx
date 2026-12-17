@@ -3,20 +3,23 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { Card, Field, PrimaryButton, ScreenHeader, SectionLabel, TagPill, WordStat } from "@/components/writer-ui";
+import { Card, Field, GhostButton, PrimaryButton, ScreenHeader, SectionLabel, TagPill, WordStat } from "@/components/writer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { useWriter } from "@/lib/writer/writer-context";
-import { parseTags, storyWordCount, tagsToText } from "@/lib/writer/model";
+import { parseTags, storyWordCount } from "@/lib/writer/model";
+import { scheduleDailyWritingReminder } from "@/lib/writer/notifications";
 
 export default function LibraryScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { state, loaded, todayWords, streak, createStory } = useWriter();
+  const { state, loaded, todayWords, streak, createStory, setDailyGoal } = useWriter();
   const [modalVisible, setModalVisible] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
+  const [goalModal, setGoalModal] = useState(false);
+  const [goalText, setGoalText] = useState(String(state.dailyGoal));
   const totalWords = useMemo(() => state.stories.reduce((sum, story) => sum + storyWordCount(story), 0), [state.stories]);
   const progress = state.dailyGoal ? Math.min(todayWords / state.dailyGoal, 1) : 0;
 
@@ -24,6 +27,11 @@ export default function LibraryScreen() {
     if (!title.trim()) return;
     createStory({ title: title.trim(), description: description.trim(), tags: parseTags(tags) });
     setTitle(""); setDescription(""); setTags(""); setModalVisible(false);
+  };
+  const saveGoal = () => {
+    const goal = Number.parseInt(goalText, 10);
+    if (Number.isFinite(goal) && goal >= 0) setDailyGoal(goal);
+    setGoalModal(false);
   };
 
   return (
@@ -34,7 +42,7 @@ export default function LibraryScreen() {
         <Card style={[styles.goalCard, { backgroundColor: colors.ink }]}>
           <View style={styles.goalTop}><View><Text style={[styles.cardKicker, { color: colors.inkMuted }]}>BUGÜNÜN RİTMİ</Text><Text style={[styles.goalTitle, { color: colors.inkText }]}>{todayWords.toLocaleString("tr-TR")} <Text style={{ color: colors.inkMuted, fontSize: 16 }}>/ {state.dailyGoal.toLocaleString("tr-TR")} kelime</Text></Text></View><View style={[styles.streakBadge, { backgroundColor: colors.primary + "28" }]}><MaterialIcons name="local-fire-department" size={18} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: "800" }}>{streak} gün</Text></View></View>
           <View style={[styles.progressTrack, { backgroundColor: colors.inkMuted + "55" }]}><View style={[styles.progressFill, { backgroundColor: colors.primary, width: `${progress * 100}%` }]} /></View>
-          <View style={styles.goalFoot}><Text style={[styles.goalFootText, { color: colors.inkMuted }]}>{Math.round(progress * 100)}% tamamlandı</Text><Text style={[styles.goalFootText, { color: colors.inkMuted }]}>{totalWords.toLocaleString("tr-TR")} toplam kelime</Text></View>
+          <View style={styles.goalFoot}><Pressable onPress={() => setGoalModal(true)}><Text style={[styles.goalFootText, { color: colors.primary }]}>Hedefi düzenle</Text></Pressable><Text style={[styles.goalFootText, { color: colors.inkMuted }]}>{Math.round(progress * 100)}% tamamlandı</Text><Text style={[styles.goalFootText, { color: colors.inkMuted }]}>{totalWords.toLocaleString("tr-TR")} toplam kelime</Text></View>
         </Card>
 
         <View style={styles.statsRow}><WordStat value={state.stories.length} label="hikâye" accent /><WordStat value={state.stories.reduce((sum, story) => sum + story.chapters.length, 0)} label="bölüm" /><WordStat value={streak} label="streak" /></View>
@@ -49,6 +57,7 @@ export default function LibraryScreen() {
       </ScrollView>
 
       <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}><View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}><View style={[styles.modal, { backgroundColor: colors.surface }]}><View style={styles.modalHeader}><View><Text style={[styles.modalKicker, { color: colors.primary }]}>YENİ RAF</Text><Text style={[styles.modalTitle, { color: colors.foreground }]}>Hikâyeni başlat</Text></View><Pressable onPress={() => setModalVisible(false)}><MaterialIcons name="close" size={24} color={colors.muted} /></Pressable></View><Field label="Hikâye adı" placeholder="Örn. Küller Atlası" value={title} onChangeText={setTitle} autoFocus /><Field label="Kısa tanım" placeholder="Bu hikâyenin kalbinde ne var?" value={description} onChangeText={setDescription} multiline /><Field label="Etiketler" placeholder="#UH #GTBT" value={tags} onChangeText={setTags} /><PrimaryButton label="Rafa ekle" onPress={submitStory} /></View></View></Modal>
+      <Modal visible={goalModal} animationType="slide" transparent onRequestClose={() => setGoalModal(false)}><View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}><View style={[styles.modal, { backgroundColor: colors.surface }]}><View style={styles.modalHeader}><View><Text style={[styles.modalKicker, { color: colors.primary }]}>YAZMA RİTMİ</Text><Text style={[styles.modalTitle, { color: colors.foreground }]}>Bugünün hedefi</Text></View><Pressable onPress={() => setGoalModal(false)}><MaterialIcons name="close" size={24} color={colors.muted} /></Pressable></View><Field label="Günlük kelime hedefi" value={goalText} onChangeText={setGoalText} keyboardType="number-pad" /><PrimaryButton label="Hedefi kaydet" onPress={saveGoal} /><View style={{ height: 10 }} /><GhostButton label="20:00 yerel hatırlatıcıyı aç" icon="notifications-none" onPress={() => { void scheduleDailyWritingReminder(20, 0); setGoalModal(false); }} /></View></View></Modal>
     </ScreenContainer>
   );
 }

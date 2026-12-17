@@ -3,12 +3,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { Card, Field, GhostButton, PrimaryButton, ScreenHeader, SectionLabel, TagPill } from "@/components/writer-ui";
+import { Card, Field, GhostButton, PrimaryButton, ScreenHeader, SectionLabel } from "@/components/writer-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { countWords, parseTags, tagsToText } from "@/lib/writer/model";
 import { getLocalHelperSuggestion, type HelperMode } from "@/lib/writer/local-helper";
 import { useWriter } from "@/lib/writer/writer-context";
+import { shareChapterTxt } from "@/lib/writer/export";
 
 export default function ChapterEditorScreen() {
   const colors = useColors();
@@ -25,10 +26,12 @@ export default function ChapterEditorScreen() {
   const [helperMode, setHelperMode] = useState<HelperMode>("sahne");
   const [helperSeed, setHelperSeed] = useState(0);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!found) return;
     setTitle(found.chapter.title); setContent(found.chapter.content); setTags(tagsToText(found.chapter.tags)); setCharacters(tagsToText(found.chapter.characterTags)); setHookNote(found.chapter.hookNote);
-  }, [chapterId]);
+  }, [found]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const words = useMemo(() => countWords(content), [content]);
   if (!found) return <ScreenContainer safeAreaClassName="px-5"><View style={styles.missing}><Text style={[styles.missingTitle, { color: colors.foreground }]}>Bölüm bulunamadı.</Text><GhostButton label="Geri dön" onPress={() => router.back()} icon="arrow-back" /></View></ScreenContainer>;
@@ -41,7 +44,7 @@ export default function ChapterEditorScreen() {
   const confirmDelete = () => Alert.alert("Bölümü sil?", "Bu sahne hikâyeden kaldırılır.", [{ text: "Vazgeç", style: "cancel" }, { text: "Sil", style: "destructive", onPress: () => { deleteChapter(found.story.id, found.chapter.id); router.replace({ pathname: "/story/[storyId]", params: { storyId: found.story.id } }); } }]);
 
   return <ScreenContainer edges={["top", "left", "right"]}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}><ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-    <View style={styles.topbar}><Pressable onPress={() => router.back()} style={styles.back}><MaterialIcons name="arrow-back" size={21} color={colors.primary} /><Text style={[styles.backText, { color: colors.primary }]}>{found.story.title}</Text></Pressable><Pressable onPress={saveInPlace} style={[styles.savePill, { backgroundColor: colors.primarySoft }]}><MaterialIcons name="cloud-done" size={17} color={colors.primary} /><Text style={[styles.saveText, { color: colors.primary }]}>Kaydet</Text></Pressable></View>
+    <View style={styles.topbar}><Pressable onPress={() => router.back()} style={styles.back}><MaterialIcons name="arrow-back" size={21} color={colors.primary} /><Text style={[styles.backText, { color: colors.primary }]}>{found.story.title}</Text></Pressable><View style={styles.topActions}><Pressable onPress={() => { saveInPlace(); void shareChapterTxt(found.story, { ...found.chapter, title: title.trim() || found.chapter.title, content, tags: parseTags(tags), characterTags: parseTags(characters), hookNote }); }} style={[styles.savePill, { backgroundColor: colors.primarySoft }]}><MaterialIcons name="ios-share" size={17} color={colors.primary} /><Text style={[styles.saveText, { color: colors.primary }]}>TXT</Text></Pressable><Pressable onPress={saveInPlace} style={[styles.savePill, { backgroundColor: colors.primarySoft }]}><MaterialIcons name="cloud-done" size={17} color={colors.primary} /><Text style={[styles.saveText, { color: colors.primary }]}>Kaydet</Text></Pressable></View></View>
     <ScreenHeader eyebrow={`BÖLÜM ${String(found.chapter.order).padStart(2, "0")}`} title={title || `Bölüm ${found.chapter.order}`} subtitle={`${words.toLocaleString("tr-TR")} kelime · çevrimdışı taslak`} />
     <Field label="Bölüm başlığı" value={title} onChangeText={setTitle} placeholder="Bölüm başlığı" />
     <Field label="Metin" value={content} onChangeText={setContent} placeholder="Sahneyi burada kur…" multiline textAlignVertical="top" style={styles.editor} />
@@ -57,6 +60,7 @@ export default function ChapterEditorScreen() {
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 44 },
   topbar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 17 },
+  topActions: { flexDirection: "row", alignItems: "center", gap: 7 },
   back: { flexDirection: "row", alignItems: "center", gap: 7, flex: 1 },
   backText: { fontSize: 14, fontWeight: "800" },
   savePill: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 7 },

@@ -107,6 +107,8 @@ const config: ExpoConfig & { logoUrl?: string } = {
   },
   plugins: [
     "expo-asset",
+    "expo-notifications",
+    "expo-sharing",
     "expo-router",
     [
       "expo-audio",
