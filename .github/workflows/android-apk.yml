@@ -22,8 +22,10 @@ jobs:
 
   build-apk:
     needs: check
-    if: ${{ vars.EAS_BUILD_ENABLED == 'true' && secrets.EXPO_TOKEN != '' }}
+    if: ${{ vars.EAS_BUILD_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,6 +36,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Verify Expo token
+        if: ${{ env.EXPO_TOKEN == '' }}
+        run: |
+          echo "EAS_BUILD_ENABLED=true but EXPO_TOKEN is not configured."
+          echo "Add EXPO_TOKEN as a repository secret or set EAS_BUILD_ENABLED=false."
+          exit 1
       - run: pnpm dlx eas-cli@latest build --platform android --profile preview --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
