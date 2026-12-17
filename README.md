@@ -25,7 +25,7 @@ pnpm dev
 
 ## Android APK
 
-`.github/workflows/android-apk.yml`, her `main` gönderiminde tip kontrolünü çalıştırır. APK üretimini etkinleştirmek için GitHub deposunda `EAS_BUILD_ENABLED=true` repository variable ve geçerli `EXPO_TOKEN` secret tanımlanmalıdır. Expo/EAS kimlik bilgileri olmadan güvenli kontrol işi yine çalışır, fakat release APK üretimi başlamaz. `eas.json` içindeki `preview` profili doğrudan APK üretir.
+`.github/workflows/android-apk.yml`, her `main` gönderiminde GitHub-hosted runner üzerinde çalışır. Workflow, Expo projesini native Android klasörüne dönüştürür, GitHub runner’ın Android SDK/Java/Gradle araçlarıyla install edilebilir debug APK üretir ve APK’yı Actions artifact olarak yükler. Expo hesabı, `EXPO_TOKEN` veya EAS Build gerekmez.
 
 ## Veri kuralı
 
